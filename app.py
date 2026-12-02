@@ -3386,7 +3386,8 @@ if seccion_principal == "🗺️Mapa":
             dia_txt += f" · 🕒 {hora_spot}"
         tipo_badge = "🌧️ Interior" if tipo_spot == "Interior" else "☀️ Exterior"
 
-        g_search = f"https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(nom_spot + ' New York')}"
+        maps_destino_spot = str(dir_spot or "").strip() or f"{nom_spot}, New York"
+        g_search = f"https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(maps_destino_spot)}"
         g_route  = f"https://www.google.com/maps/dir/?api=1&origin={h_lat},{h_lon}&destination={s['lat']},{s['lon']}"
 
         popup_html = f"""
@@ -3489,7 +3490,8 @@ if seccion_principal == "🗽Ruta":
                 dir_i = item.get("direccion", "")
                 nota_i = item.get("nota", "")
                 hora_i = item.get("hora", "")
-                maps_q = urllib.parse.quote(f"{item['nombre']}, New York")
+                maps_destino = str(dir_i or "").strip() or f"{item['nombre']}, New York"
+                maps_q = urllib.parse.quote(maps_destino)
                 gmaps_url = f"https://www.google.com/maps/search/?api=1&query={maps_q}"
 
                 # Fila de Ruta: hora | nombre | editar | mapa | visitado.
@@ -3642,7 +3644,8 @@ if seccion_principal == "📌Guardados":
                         st.session_state.editando_spot_key = None if st.session_state.editando_spot_key == ek else ek
                         st.rerun()
             with c_saved_map:
-                g_url_sp = f"https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(p_spot['nombre'] + ' New York')}"
+                maps_destino_sp = str(dir_p or "").strip() or f"{p_spot['nombre']}, New York"
+                g_url_sp = f"https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(maps_destino_sp)}"
                 with st.container(key=f"saved-map-button-wrap-{p_spot['id']}"):
                     st.link_button(" ", g_url_sp, help="Abrir en Google Maps")
             # Dirección y nota en una fila independiente de ancho completo.
