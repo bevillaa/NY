@@ -2369,6 +2369,29 @@ def extraer_lugares_lista_gmaps(url_lista: str, nombre_lista: str = ""):
             return
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             return
+        # Si la extracción repite el mismo punto para otro sitio, intentar
+        # geocodificar ese sitio por su nombre/dirección; si no se distingue,
+        # descartarlo para no guardar una ubicación engañosa.
+        coords_repetidas = any(
+            round(float(x.get("lat", 999)), 5) == round(lat, 5)
+            and round(float(x.get("lon", 999)), 5) == round(lon, 5)
+            for x in encontrados
+        )
+        if coords_repetidas:
+            geo_lat, geo_lon, geo_dir = geocodificar_direccion_o_nombre(
+                f"{nombre} {direccion}".strip()
+            )
+            if geo_lat is None or geo_lon is None:
+                return
+            lat, lon = float(geo_lat), float(geo_lon)
+            if any(
+                round(float(x.get("lat", 999)), 5) == round(lat, 5)
+                and round(float(x.get("lon", 999)), 5) == round(lon, 5)
+                for x in encontrados
+            ):
+                return
+            if not direccion and geo_dir:
+                direccion = geo_dir
         clave = re.sub(r"[^a-z0-9]+", "", nombre.casefold())
         if not clave or clave in vistos:
             return
@@ -2589,11 +2612,15 @@ def ejecutar_sincronizacion_listas_gmaps():
                             total_actualizados += 1
                         continue
                     max_id_sync += 1
+                    lat_sync = item_sync.get("lat")
+                    lon_sync = item_sync.get("lon")
+                    if lat_sync is None or lon_sync is None:
+                        continue
                     nuevo_lugar_sync = {
                         "id": max_id_sync,
                         "nombre": nombre_sync,
-                        "lat": float(item_sync.get("lat", 40.7580)),
-                        "lon": float(item_sync.get("lon", -73.9855)),
+                        "lat": float(lat_sync),
+                        "lon": float(lon_sync),
                         "dia": 0,
                         "hora": "",
                         "direccion": dir_sync,
@@ -2717,7 +2744,7 @@ def agregar_sitio_a_lugares(nombre: str, direccion: str = "", lat: float = None,
     if not nom or _es_titulo_generico_maps(nom):
         return False, "El nombre del lugar no es válido. Indica el nombre real del sitio."
 
-    if lat is None or lon is None or (lat == 0 and lon == 0):
+    if lat is None or lon is None or lat == 0 or lon == 0:
         api_key = _google_maps_api_key()
         consulta = f"{nom} {direccion}".strip()
         if api_key and consulta:
@@ -2935,6 +2962,17 @@ def render_editor_sitio_panel(spot: dict, idx_real: int, key_ctx: str):
     if st.session_state.get("editando_spot_key") != edit_key:
         return
 
+    lat_guardada = spot.get("lat")
+    lon_guardada = spot.get("lon")
+    try:
+        if (
+            (round(float(lat_guardada), 4), round(float(lon_guardada), 4))
+            in {(40.7580, -73.9855), (40.7802, -73.9461)}
+        ):
+            lat_guardada, lon_guardada = 0.0, 0.0
+    except (TypeError, ValueError):
+        lat_guardada, lon_guardada = 0.0, 0.0
+
     with st.container():
         st.markdown(
             f"<div style='background:#F8FAFC; border:1.5px solid #94A3B8; border-radius:12px; padding:9px 11px; margin:6px 0 8px 0;'>"
@@ -2966,9 +3004,9 @@ def render_editor_sitio_panel(spot: dict, idx_real: int, key_ctx: str):
 
             ce3, ce4 = st.columns(2)
             with ce3:
-                ed_lat = st.number_input("Latitud:", value=float(spot.get("lat", 40.7580)), format="%.6f")
+                ed_lat = st.number_input("Latitud:", value=float(lat_guardada), format="%.6f")
             with ce4:
-                ed_lon = st.number_input("Longitud:", value=float(spot.get("lon", -73.9855)), format="%.6f")
+                ed_lon = st.number_input("Longitud:", value=float(lon_guardada), format="%.6f")
 
             cb1, cb2, cb3 = st.columns([2, 1.2, 1])
             with cb1:
@@ -2999,6 +3037,15 @@ def render_editor_sitio_panel(spot: dict, idx_real: int, key_ctx: str):
                     if not (-90 <= float(ed_lat) <= 90 and -180 <= float(ed_lon) <= 180):
                         st.error("Las coordenadas deben estar entre -90/90 de latitud y -180/180 de longitud.")
                     else:
+                        lat_ed_guardar, lon_ed_guardar = float(ed_lat), float(ed_lon)
+                        if lat_ed_guardar == 0 or lon_ed_guardar == 0:
+                            geo_lat_ed, geo_lon_ed, _ = geocodificar_direccion_o_nombre(
+                                f"{ed_nom.strip()} {ed_dir.strip()}".strip()
+                            )
+                            if geo_lat_ed is None or geo_lon_ed is None:
+                                st.error("No se encontraron coordenadas para este lugar. Añade una dirección exacta.")
+                                st.stop()
+                            lat_ed_guardar, lon_ed_guardar = geo_lat_ed, geo_lon_ed
                         anterior = dict(st.session_state.lugares[idx_guardar])
                         st.session_state.lugares[idx_guardar].update({
                             "nombre": ed_nom.strip() or spot["nombre"],
@@ -3008,8 +3055,8 @@ def render_editor_sitio_panel(spot: dict, idx_real: int, key_ctx: str):
                             "categoria": ed_cat,
                             "tipo": ed_tipo,
                             "dia": nuevo_dia,
-                            "lat": float(ed_lat),
-                            "lon": float(ed_lon)
+                            "lat": lat_ed_guardar,
+                            "lon": lon_ed_guardar
                         })
                         if guardar_itinerario_disco(st.session_state.lugares):
                             st.session_state.editando_spot_key = None
@@ -3150,9 +3197,9 @@ def render_formulario_agregar_lugar(key_sufijo: str = "gen"):
                 if coords_man_chk:
                     c_lt, c_ln = st.columns(2)
                     with c_lt:
-                        lat_man = st.number_input("Latitud:", value=40.7802, format="%.6f", key=f"lat_m_{key_sufijo}")
+                        lat_man = st.number_input("Latitud:", value=0.0, format="%.6f", key=f"lat_m_{key_sufijo}")
                     with c_ln:
-                        lon_man = st.number_input("Longitud:", value=-73.9461, format="%.6f", key=f"lon_m_{key_sufijo}")
+                        lon_man = st.number_input("Longitud:", value=0.0, format="%.6f", key=f"lon_m_{key_sufijo}")
 
                 if st.form_submit_button("💾 Guardar Lugar", use_container_width=True):
                     if nom_m:
@@ -3323,6 +3370,22 @@ if seccion_principal == "🗺️Mapa":
 
     if sel_filtro_cat != "Todas":
         sitios_mapa = [l for l in sitios_mapa if normalizar_categoria(l.get("categoria", "")) == sel_filtro_cat]
+
+    def _coords_utilizables_mapa(lugar):
+        try:
+            lat, lon = float(lugar.get("lat")), float(lugar.get("lon"))
+        except (TypeError, ValueError, AttributeError):
+            return False
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            return False
+        # Valores de coordenadas que la app usaba como relleno compartido.
+        if (round(lat, 4), round(lon, 4)) in {
+            (40.7580, -73.9855), (40.7802, -73.9461)
+        }:
+            return False
+        return True
+
+    sitios_mapa = [l for l in sitios_mapa if _coords_utilizables_mapa(l)]
 
     h_lat = hotel.get("lat", 40.780242)
     h_lon = hotel.get("lon", -73.946123)
