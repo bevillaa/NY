@@ -2009,19 +2009,6 @@
     "visitado": false
   },
   {
-    "id": 154,
-    "nombre": "Fluffies hot chicken",
-    "lat": 40.7470441,
-    "lon": -73.9830185,
-    "dia": 0,
-    "hora": "",
-    "direccion": "171 Madison Ave, New York, NY 10016, Estados Unidos",
-    "nota": "",
-    "categoria": "🍽️ Gastronomía",
-    "tipo": "Interior",
-    "visitado": false
-  },
-  {
     "id": 156,
     "nombre": "Whole Foods Market",
     "lat": 40.7238246,
