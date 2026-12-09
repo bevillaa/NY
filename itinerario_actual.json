@@ -2077,5 +2077,33 @@
     "tipo": "Interior",
     "lista_origen": "NY",
     "visitado": false
+  },
+  {
+    "id": 162,
+    "nombre": "United States",
+    "lat": 40.7412849,
+    "lon": -73.9901094,
+    "dia": 0,
+    "hora": "",
+    "direccion": "New York, 5th Ave, SALSWEE邮政编码: 10010",
+    "nota": "",
+    "categoria": "🍪 Dulces",
+    "tipo": "Interior",
+    "lista_origen": "NY Sweets",
+    "visitado": false
+  },
+  {
+    "id": 163,
+    "nombre": "PORCELANOSA New York",
+    "lat": 40.7430631,
+    "lon": -73.9888686,
+    "dia": 0,
+    "hora": "",
+    "direccion": "202 5th Ave, New York, NY 10010, United States",
+    "nota": "",
+    "categoria": "📍 Otros",
+    "tipo": "Exterior",
+    "lista_origen": "NY",
+    "visitado": false
   }
 ]
