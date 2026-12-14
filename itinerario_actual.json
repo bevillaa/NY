@@ -2119,5 +2119,18 @@
     "tipo": "Interior",
     "lista_origen": "Food",
     "visitado": false
+  },
+  {
+    "id": 166,
+    "nombre": "Souvenirs baratos llaveros",
+    "lat": 40.745341700000004,
+    "lon": -73.98923119999999,
+    "dia": 0,
+    "hora": "",
+    "direccion": "24 W 28th St, New York, NY 10001, Estados Unidos",
+    "nota": "",
+    "categoria": "🛍️ Compras",
+    "tipo": "Interior",
+    "visitado": false
   }
 ]
