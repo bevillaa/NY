@@ -2145,5 +2145,18 @@
     "categoria": "📍 Otros",
     "tipo": "Interior",
     "visitado": false
+  },
+  {
+    "id": 168,
+    "nombre": "Table mercato",
+    "lat": 40.7292519,
+    "lon": -73.986034,
+    "dia": 0,
+    "hora": "",
+    "direccion": "214 E 10th St, New York, NY 10003, Estados Unidos",
+    "nota": "Sandwiches gourmet",
+    "categoria": "🍽️ Gastronomía",
+    "tipo": "Interior",
+    "visitado": false
   }
 ]
