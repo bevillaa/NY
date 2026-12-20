@@ -2158,5 +2158,18 @@
     "categoria": "🍽️ Gastronomía",
     "tipo": "Interior",
     "visitado": false
+  },
+  {
+    "id": 169,
+    "nombre": "Juliana’s pizza",
+    "lat": 40.7027467,
+    "lon": -73.9934349,
+    "dia": 0,
+    "hora": "",
+    "direccion": "19 Old Fulton St, Brooklyn, NY 11201, Estados Unidos",
+    "nota": "",
+    "categoria": "🍽️ Gastronomía",
+    "tipo": "Exterior",
+    "visitado": false
   }
 ]
