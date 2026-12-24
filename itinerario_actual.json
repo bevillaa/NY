@@ -2184,5 +2184,18 @@
     "categoria": "🍽️ Gastronomía",
     "tipo": "Interior",
     "visitado": false
+  },
+  {
+    "id": 171,
+    "nombre": "Mirador puente",
+    "lat": 40.7060855,
+    "lon": -73.9968643,
+    "dia": 0,
+    "hora": "",
+    "direccion": "Brooklyn, NY 11201, Estados Unidos",
+    "nota": "",
+    "categoria": "☀️ Spots",
+    "tipo": "Exterior",
+    "visitado": false
   }
 ]
