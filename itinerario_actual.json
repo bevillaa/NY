@@ -2197,5 +2197,18 @@
     "categoria": "☀️ Spots",
     "tipo": "Exterior",
     "visitado": false
+  },
+  {
+    "id": 172,
+    "nombre": "Café salted brow sugar",
+    "lat": 40.722004,
+    "lon": -73.99431799999999,
+    "dia": 0,
+    "hora": "",
+    "direccion": "202B Elizabeth St, New York, NY 10012, Estados Unidos",
+    "nota": "",
+    "categoria": "🍪 Dulces",
+    "tipo": "Interior",
+    "visitado": false
   }
 ]
